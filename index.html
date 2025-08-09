@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>จองตั๋ว</title>
+    <style>
+        body {
+            background: #f7f7f7;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        .container {
+            max-width: 400px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            padding: 24px 28px 18px 28px;
+        }
+
+        form label {
+            display: block;
+            margin-top: 14px;
+            margin-bottom: 4px;
+            font-weight: 500;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 7px 9px;
+            margin-bottom: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 1em;
+            box-sizing: border-box;
+        }
+
+        .error {
+            color: #d32f2f;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+
+        button[type="submit"] {
+            margin-top: 18px;
+            width: 100%;
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            padding: 10px 0;
+            border-radius: 4px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button[type="submit"]:hover {
+            background: #1565c0;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.3);
+            justify-content: center;
+            align-items: center;
+            z-index: 99;
+        }
+
+        .modal p {
+            background: #fff;
+            padding: 24px 32px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+            text-align: center;
+            font-size: 1.1em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <form id="ticketForm">
+            <label for="name">ชื่อ-นามสกุล:</label>
+            <input type="text" id="name" name="name" required pattern="^[^\s]+(\s+[^\s]+)+$">
+
+            <label for="phone">เบอร์โทรศัพท์:</label>
+            <input type="text" id="phone" name="phone" required pattern="^0\d{9}$">
+
+            <label for="ticket">เลือกประเภทตั๋ว:</label>
+            <select id="ticketType" name="ticketType" required>
+                <option value="ปกติ">ปกติ</option>
+                <option value="VIP">VIP</option>
+                <option value="Premium">Premium</option>
+            </select>
+
+            <label for="numTickets">จำนวนตั๋ว:</label>
+            <input type="number" id="numTickets" name="numTickets" min="1" max="5" required>
+
+            <button type="submit">จองตั๋ว</button>
+
+
+        </form>
+    </div>
+    <div class="error" id="errorMessage"></div>
+    <div class="modal" id="successModal">
+        <p id="successMessage"></p>
+    </div>
+
+    <script>
+        document.getElementById("ticketForm").addEventListener("submit", function (event) {
+            event.preventDefault(); 
+
+            let name = document.getElementById("name").value;
+            let phone = document.getElementById("phone").value;
+            let ticketType = document.getElementById("ticketType").value;
+            let numTickets = parseInt(document.getElementById("numTickets").value);
+
+            let errorMessage = "";
+
+            let nameParts = name.split(" ");
+            if (nameParts.length < 2) {
+                errorMessage = "ชื่อ-นามสกุล: ต้องมีอย่างน้อย 2 คำ";
+            }
+
+            if (phone.length !== 10 || !/^\d{10}$/.test(phone) || phone[0] !== '0') {
+                errorMessage = "เบอรDโทรศัพทD: ต=องเป.นตัวเลข 10 หลัก (ขึ้นต=นด=วย 0)";
+            }
+
+            if (numTickets < 1 || numTickets > 5) {
+                errorMessage = "จำนวนตั๋ว ต้องไม่น้อยกว่า 1 และไม่เกิน 5";
+            }
+
+            if ((ticketType === "VIP" || ticketType === "Premium") && numTickets > 2) {
+                errorMessage = "จำนวนตั๋ว สำหรับ VIP หรือ Premium ต้องไม่เกิน 2";
+            }
+
+            if (errorMessage) {
+                document.getElementById("errorMessage").textContent = errorMessage;
+                document.getElementById("successModal").style.display = "none";
+            } else {
+
+                document.getElementById("errorMessage").textContent = "";
+                document.getElementById("successModal").style.display = "block";
+                document.getElementById("successMessage").textContent = "จองตั๋วสำเร็จ จำนวน: ${numTickets} ประเภท: ${ticketType}";
+            }
+        });
+    </script>
+
+</body>
+
+</html>
